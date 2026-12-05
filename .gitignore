@@ -1,0 +1,43 @@
+node_modules/
+dist/
+*.log
+
+# Android build outputs & local config
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+
+# iOS build outputs
+ios/App/build/
+ios/App/DerivedData/
+ios/App/Pods/
+ios/App/App/public/
+
+# signing secrets: NEVER commit these (keep backups somewhere safe instead)
+keystore.properties
+*.jks
+*.keystore
+
+# generated intermediates
+store/raw/
+marketing/video/frames/
+
+.DS_Store
+Thumbs.db
+
+# environment files / local secrets: NEVER commit these
+.env
+.env.*
+!.env.example
+*.p12
+*.pem
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# local editor / assistant settings
+.claude/settings.local.json
+.vscode/

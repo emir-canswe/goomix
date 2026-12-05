@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Goomix</string>
+    <string name="title_activity_main">Goomix</string>
+    <string name="package_name">com.goomix.colormerge</string>
+    <string name="custom_url_scheme">com.goomix.colormerge</string>
+    <!-- Google TEST AdMob app id. Replace before publishing. -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>
