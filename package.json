@@ -17,7 +17,8 @@
     "assets": "node tools/make-assets.mjs && npm run assets:native && npm run brand",
     "brand": "node tools/brand-art.mjs",
     "assets:native": "capacitor-assets generate --android --ios --iconBackgroundColor \"#ff5fa8\" --iconBackgroundColorDark \"#2a1640\" --splashBackgroundColor \"#ffe9f1\" --splashBackgroundColorDark \"#140b33\" && node tools/android-icons.mjs",
-    "video": "node tools/make-video.mjs"
+    "video": "node tools/make-video.mjs",
+    "set-ads": "node tools/set-admob.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^9.0.0",

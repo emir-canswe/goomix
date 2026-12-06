@@ -4,6 +4,20 @@ Oyun, grafikler, mağaza görselleri, ikonlar ve imzalı Android paketi hazır. 
 
 ---
 
+## ⚡ Hızlı liste (sırayla)
+
+- [ ] İmza anahtarını yedekle: `android/goomix-upload.jks` + `android/keystore.properties` → USB + bulut (1. bölüm)
+- [ ] GitHub Pages'i aç → gizlilik adresi çalışsın (3. bölüm)
+- [ ] Play Console geliştirici hesabı aç, 25 $ öde, kimliğini doğrula (5. bölüm)
+- [ ] AdMob hesabı aç, uygulamayı ve 3 reklam birimini oluştur, kimlikleri Claude'a gönder (4. bölüm)
+- [ ] Gerçek reklam kimlikleriyle yeni AAB derlensin
+- [ ] Play Console: uygulama oluştur, "Uygulama içeriği" formlarını doldur (cevaplar 5. bölümde ve `store/MAGAZA_METINLERI.md` içinde)
+- [ ] Mağaza kaydı: metinler + `store/google-play/` görselleri
+- [ ] Kapalı test: AAB'yi yükle, 12 test kullanıcısı ekle, 14 gün bekle
+- [ ] Üretime gönder → inceleme 1-7 gün
+
+---
+
 ## 0. Hazır olanlar
 
 | Ne | Nerede |
@@ -17,7 +31,8 @@ Oyun, grafikler, mağaza görselleri, ikonlar ve imzalı Android paketi hazır. 
 | App Store görselleri (1024 ikon, 6.9" ekran görüntüleri TR/EN) | `store/app-store/` |
 | Mağaza metinleri (başlık, açıklama, anahtar kelimeler) | `store/MAGAZA_METINLERI.md` |
 | Gizlilik politikası sayfası | `docs/privacy/index.html` |
-| app-ads.txt şablonu | `docs/app-ads.txt` |
+| app-ads.txt (set-ads ile dolar) | `docs/app-ads.txt` |
+| Gerçek reklam kimliklerini yazan komut | `npm run set-ads` (`tools/set-admob.mjs`) |
 | Sosyal medya profil fotoğrafı ve YouTube kapak görseli | `marketing/brand/` |
 | Pazarlama planı | `marketing/PAZARLAMA_PLANI.md` |
 
@@ -41,36 +56,28 @@ Ardından `npx cap sync` çalıştır.
 
 ## 3. Gizlilik politikasını yayınla (zorunlu)
 
-Reklam içeren her uygulama için iki mağaza da herkese açık bir gizlilik politikası adresi ister.
+Sayfa hazır ve dolduruldu: geliştirici adı **Emircan**, iletişim **canemircan38@gmail.com**. Oyun bu adresi açar:
+**https://emir-canswe.github.io/goomix/privacy/**
 
-1. `docs/privacy/index.html` dosyasını aç; `[E-POSTA]` ve `[GELİŞTİRİCİ ADI]` yerlerini doldur.
-2. Ücretsiz yayınlama seçenekleri (en kolayı ilki):
-   - **Netlify Drop**: https://app.netlify.com/drop adresine `docs/privacy` klasörünü sürükle-bırak. Sana bir adres verir.
-   - **GitHub Pages**: Yeni bir repo aç, `index.html` dosyasını yükle, Settings → Pages'i aç.
-3. Aldığın adresi `src/config.ts` → `PRIVACY_URL` satırına yaz. Oyunun Ayarlar ekranındaki "Gizlilik Politikası" bağlantısı bu adresi açar.
-4. İleride kendi alan adını alırsan (ör. `goomix.app`) politika sayfasını ve `app-ads.txt` dosyasını oraya taşı.
+Adresin çalışması için bir kere GitHub Pages'i aç (1 dakika):
+1. https://github.com/emir-canswe/goomix/settings/pages adresine git.
+2. **Source**: "Deploy from a branch". **Branch**: `main`, klasör: **`/docs`** → **Save**.
+3. 1-2 dakika sonra yukarıdaki adresi aç; politika sayfası görünmeli. `https://emir-canswe.github.io/goomix/` da oyunun küçük web sitesi olur; mağaza kaydındaki "Web sitesi" alanına bunu yaz.
 
 ## 4. AdMob (reklam geliri)
 
 Oyun şu an **Google'ın test reklamlarıyla** çalışıyor. Gerçek gelir için:
 
 1. https://admob.google.com adresinde hesap aç (Google hesabınla). Ödeme bilgilerini ve vergi formunu doldur.
-2. **Uygulama ekle**: Android ve iOS için ayrı ayrı ekle. Önce "henüz mağazada değil" seçeneğini seç, yayınlandıktan sonra mağaza bağlantısını eşle.
-3. Her uygulama için **3 reklam birimi** oluştur:
-   - Banner (ana menünün altı)
-   - Geçiş reklamı / Interstitial (oyun aralarında, sınırlı sıklıkta)
-   - Ödüllü reklam / Rewarded (devam et, x2 altın, güçlendirici, kostüm)
-4. Aldığın kimlikleri şu dosyalara yaz:
-
-| Kimlik | Dosya | Satır |
-|---|---|---|
-| Android App ID (`ca-app-pub-xxx~yyy`) | `android/app/src/main/res/values/strings.xml` | `admob_app_id` |
-| iOS App ID | `ios/App/App/Info.plist` | `GADApplicationIdentifier` |
-| 6 reklam birimi kimliği (`ca-app-pub-xxx/zzz`) | `src/config.ts` | `ADS.android` ve `ADS.ios` |
-| Test modunu kapat | `src/config.ts` | `testing: true` → `testing: false` |
-
+2. **Uygulama ekle** → Android → "Uygulama henüz mağazada değil" → ad: GOOMIX. Yayınlandıktan sonra mağaza bağlantısını eşle.
+3. Bu uygulama için **3 reklam birimi** oluştur: **Banner**, **Geçiş reklamı (Interstitial)**, **Ödüllü (Rewarded)**.
+4. 4 kimliği bana gönder (Uygulama kimliği `ca-app-pub-…~…` ve 3 birim kimliği `ca-app-pub-…/…`). Ya da kendin şu komutla tek seferde her yere yaz (test modu da kapanır, app-ads.txt de dolar):
+   ```powershell
+   npm run set-ads -- <UYGULAMA_ID> <BANNER_ID> <GECIS_ID> <ODULLU_ID>
+   ```
+   Sonra AAB'yi yeniden derle (bkz. 8. bölüm). iOS kimlikleri için sona `--ios <app> <banner> <gecis> <odullu>` eklenir.
 5. AdMob → **Gizlilik ve mesajlaşma**: AB/İngiltere için bir **GDPR onay mesajı**, ABD eyalet yasaları için bir mesaj ve iOS için **IDFA açıklama mesajı** oluştur. Oyun bu formları otomatik gösterir (UMP); Ayarlar ekranında "Reklam gizlilik seçenekleri" düğmesi de var.
-6. **app-ads.txt**: `docs/app-ads.txt` içindeki `pub-XXXXXXXX` yerine kendi yayıncı kimliğini yaz, dosyayı geliştirici web sitenin köküne koy (ör. `https://site-adresin/app-ads.txt`). Mağaza kaydında da aynı web sitesini göster. Bu dosya olmadan reklam geliri belirgin şekilde düşer.
+6. **app-ads.txt** (sonra, gelir artırır): `set-ads` komutu `docs/app-ads.txt` dosyasını doldurur. Bu dosyanın bir alan adının **kökünde** durması gerekir (`…/goomix/app-ads.txt` sayılmaz). En kolayı: GitHub'da `emir-canswe.github.io` adında ikinci bir herkese açık repo aç, içine sadece bu dosyayı koy ve Pages'i aç. Mağaza kaydındaki web sitesini de `https://emir-canswe.github.io` yap.
 
 > ⚠️ **Kendi reklamlarına asla tıklama**, ailene de tıklatma. AdMob bunu algılar ve hesabı kalıcı kapatır. Kendi telefonunda denemek için AdMob → Ayarlar → **Test cihazları** bölümüne telefonunu ekle.
 
@@ -88,7 +95,7 @@ Bu sayede Play Console'da hedef kitleyi **"13 yaş altı dahil, tüm yaşlar"** 
 2. **Yeni kişisel hesaplar için kural**: Üretime (herkese açık yayına) çıkmadan önce **kapalı test** yapman gerekir: en az **12 test kullanıcısı**, kesintisiz **14 gün**. (Google bu sayıları zaman zaman değiştiriyor; Console'da yazanı esas al.) Arkadaşlarından, ailenden ve takipçilerinden test kullanıcısı topla. Bu iş için de TikTok/Instagram'da "beta testçi arıyorum" videosu çekebilirsin.
 3. **Uygulama oluştur** → Ad: `GOOMIX: Renkleri Karıştır` (metinler `store/MAGAZA_METINLERI.md` içinde), Oyun, Ücretsiz.
 4. **Uygulama içeriği** bölümü:
-   - Gizlilik politikası: 3. adımdaki adres.
+   - Gizlilik politikası: `https://emir-canswe.github.io/goomix/privacy/`
    - Reklamlar: **Evet, reklam içeriyor**.
    - Uygulama erişimi: Tüm işlevler kısıtlamasız.
    - İçerik derecelendirmesi (IARC anketi): Şiddet yok, kumar yok, kullanıcı etkileşimi yok, konum paylaşımı yok, dijital satın alma yok. Beklenen sonuç: **PEGI 3 / Herkes**.

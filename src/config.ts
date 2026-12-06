@@ -56,6 +56,6 @@ export const ADS = {
   interstitialMinGapSec: 100,
 };
 
-export const PRIVACY_URL = 'https://goomix.app/privacy';
-export const STORE_URL = 'https://goomix.app';
+export const PRIVACY_URL = 'https://emir-canswe.github.io/goomix/privacy/';
+export const STORE_URL = 'https://play.google.com/store/apps/details?id=com.goomix.colormerge';
 export const APP_VERSION = '1.0.0';
