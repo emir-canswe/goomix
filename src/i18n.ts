@@ -4,6 +4,9 @@ export type Lang = 'tr' | 'en';
 
 const en = {
   play: 'PLAY',
+  continue: 'CONTINUE',
+  newGame: 'New game',
+  runInfo: '{score} pts · Level {n}',
   daily: 'Daily Mix',
   dailyShort: 'Daily',
   dailySub: '60 drops · same for everyone',
@@ -73,10 +76,6 @@ const en = {
   haptics: 'Vibration',
   language: 'Language',
   colorblind: 'Color-blind symbols',
-  creator: 'Creator Mode',
-  creatorDesc: 'For TikTok / Reels / Shorts recordings',
-  autoplay: 'Auto-play (AI)',
-  hideUi: 'Hide interface',
   privacy: 'Privacy Policy',
   privacyOptions: 'Ad privacy choices',
   howTo: 'How to play',
@@ -114,6 +113,9 @@ const en = {
 
 const tr: typeof en = {
   play: 'OYNA',
+  continue: 'DEVAM ET',
+  newGame: 'Yeni oyun',
+  runInfo: '{score} puan · Seviye {n}',
   daily: 'Günün Karışımı',
   dailyShort: 'Günlük',
   dailySub: '60 damla · herkese aynı',
@@ -183,10 +185,6 @@ const tr: typeof en = {
   haptics: 'Titreşim',
   language: 'Dil',
   colorblind: 'Renk körü sembolleri',
-  creator: 'İçerik Üretici Modu',
-  creatorDesc: 'TikTok / Reels / Shorts kaydı için',
-  autoplay: 'Otomatik oyna (YZ)',
-  hideUi: 'Arayüzü gizle',
   privacy: 'Gizlilik Politikası',
   privacyOptions: 'Reklam gizlilik seçenekleri',
   howTo: 'Nasıl oynanır',

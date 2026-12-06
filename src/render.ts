@@ -208,7 +208,7 @@ export class Renderer {
     const dangerLvl = game.danger / DANGER_TIME;
     this.drawDangerLine(time, dangerLvl);
 
-    // creator mode (hideUi) hides the "= Orange" preview so "guess the color" videos don't spoil the answer
+    // promo video mode (hideUi) hides the "= Orange" preview so "guess the color" videos don't spoil the answer
     if (opts.showDropper && game.state === 'playing') this.drawGuide(game, !opts.hideUi);
 
     const lookTo = { x: game.dropX, y: DROPPER_Y };

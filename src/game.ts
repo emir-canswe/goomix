@@ -60,6 +60,57 @@ export interface GameEvents {
   onFirstMerge?(): void;
   onOrderProgress?(o: Order): void;
   onOrderDone?(o: Order): void;
+  /** the run just ended (before the game-over screen) */
+  onEnd?(): void;
+}
+
+/** Everything needed to continue a run after the app was closed. */
+export interface RunSnapshot {
+  v: 1;
+  mode: Mode;
+  day: string;
+  rng: number;
+  runTime: number;
+  score: number;
+  maxCombo: number;
+  level: number;
+  ordersDone: number;
+  levelOrders: number;
+  drops: number;
+  dropsLeft: number;
+  coins: number;
+  colorsMade: ColorId[];
+  reviveUsed: boolean;
+  scoreCoinsPaid: number;
+  hasMerged: boolean;
+  bag: ColorId[];
+  current: DropSpec;
+  next: DropSpec;
+  aimX: number;
+  orderId: number;
+  orders: { id: number; cls: ColorId; need: number; slot: number; finished: boolean; done: number; best: number }[];
+  blobs: { x: number; y: number; vx: number; vy: number; c: RYB; kind: BlobKind; fresh: boolean }[];
+}
+
+const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n);
+const isColor = (c: unknown) => typeof c === 'string' && c in COLORS;
+const isSpec = (d: unknown) => {
+  const x = d as DropSpec | null;
+  return !!x && isColor(x.color) && (x.kind === 'paint' || x.kind === 'water' || x.kind === 'rainbow');
+};
+
+/** A stored run, if it is still valid (daily runs only on the same day). */
+export function asSnapshot(raw: unknown): RunSnapshot | null {
+  const r = raw as RunSnapshot | null;
+  if (!r || typeof r !== 'object' || r.v !== 1) return null;
+  if (r.mode !== 'endless' && r.mode !== 'daily') return null;
+  if (r.mode === 'daily' && r.day !== todayKey()) return null;
+  const nums = [r.rng, r.score, r.level, r.dropsLeft, r.coins, r.aimX, r.orderId];
+  if (!nums.every(isNum) || !isSpec(r.current) || !isSpec(r.next)) return null;
+  if (!Array.isArray(r.orders) || r.orders.length !== 3 || !r.orders.every((o) => isColor(o?.cls) && isNum(o.need) && isNum(o.slot))) return null;
+  if (!Array.isArray(r.blobs) || !r.blobs.every((b) => isNum(b?.x) && isNum(b.y) && Array.isArray(b.c) && b.c.length === 3 && b.c.every(isNum))) return null;
+  if (!Array.isArray(r.bag) || !Array.isArray(r.colorsMade)) return null;
+  return r;
 }
 
 export const ORDER_SLOTS = [
@@ -121,7 +172,10 @@ export class Game {
   overT = 0;
   slowmo = 0;
   hasMerged = false;
+  /** promo video recording only: AI plays the game */
   autoplay = false;
+  /** promo video recording only: hide orders, HUD and color hints */
+  hideUi = false;
   demo = false;
   /** screenshot mode: stop time completely */
   frozen = false;
@@ -166,6 +220,86 @@ export class Game {
     this.orders = [];
     for (let i = 0; i < 3; i++) this.orders.push(this.makeOrder(i));
     this.ev.onScore?.(0);
+    this.ev.onDrops?.(this.dropsLeft);
+  }
+
+  /** The run in progress, or null when there is nothing worth continuing. */
+  snapshot(): RunSnapshot | null {
+    if (this.demo || (this.state !== 'playing' && this.state !== 'paused')) return null;
+    if (this.drops === 0 && this.world.blobs.length === 0) return null;
+    const r2 = (n: number) => Math.round(n * 100) / 100;
+    return {
+      v: 1,
+      mode: this.mode,
+      day: todayKey(),
+      rng: this.rng.state,
+      runTime: r2(this.runTime),
+      score: this.score,
+      maxCombo: this.maxCombo,
+      level: this.level,
+      ordersDone: this.ordersDone,
+      levelOrders: this.levelOrders,
+      drops: this.drops,
+      dropsLeft: this.dropsLeft,
+      coins: this.coins,
+      colorsMade: [...this.colorsMade],
+      reviveUsed: this.reviveUsed,
+      scoreCoinsPaid: this.scoreCoinsPaid,
+      hasMerged: this.hasMerged,
+      bag: [...this.bag],
+      current: { ...this.current },
+      next: { ...this.next },
+      aimX: r2(this.aimX),
+      orderId: this.orderId,
+      orders: this.orders.map((o) => ({ id: o.id, cls: o.cls, need: o.need, slot: o.slot, finished: o.finished, done: r2(o.done), best: o.best })),
+      blobs: this.world.blobs
+        .filter((b) => !b.dead)
+        .map((b) => ({ x: r2(b.x), y: r2(b.y), vx: r2(b.vx), vy: r2(b.vy), c: [...b.c] as RYB, kind: b.kind, fresh: b.fresh })),
+    };
+  }
+
+  /** Continue a run saved with snapshot(). */
+  restore(s: RunSnapshot) {
+    this.start(s.mode);
+    this.rng.state = s.rng;
+    this.runTime = s.runTime || 0;
+    this.score = this.shownScore = s.score;
+    this.maxCombo = s.maxCombo || 0;
+    this.level = s.level;
+    this.ordersDone = s.ordersDone || 0;
+    this.levelOrders = s.levelOrders || 0;
+    this.drops = s.drops || 0;
+    this.dropsLeft = s.dropsLeft;
+    this.coins = s.coins;
+    this.colorsMade = new Set(s.colorsMade.filter(isColor));
+    this.reviveUsed = !!s.reviveUsed;
+    this.scoreCoinsPaid = s.scoreCoinsPaid || 0;
+    this.hasMerged = !!s.hasMerged;
+    this.bag = s.bag.filter(isColor);
+    this.current = { ...s.current };
+    this.next = { ...s.next };
+    this.aimX = this.dropX = s.aimX;
+    this.orderId = s.orderId;
+    this.orders = s.orders.map((o) => ({
+      id: o.id, cls: o.cls, need: o.need, slot: o.slot, finished: !!o.finished,
+      done: o.done || 0, best: o.best || 0, appear: 1, pulse: 0,
+    }));
+    for (const d of s.blobs) {
+      const paint = d.kind === 'paint';
+      const b = makeBlob(d.x, d.y, paint ? ([...d.c] as RYB) : [1, 0, 0], d.kind);
+      if (!paint) {
+        b.c = [0, 0, 0];
+        b.v = 1;
+        b.tr = b.r = radiusFor(1) * 0.9;
+      }
+      b.vx = d.vx || 0;
+      b.vy = d.vy || 0;
+      b.fresh = !!d.fresh;
+      b.age = 1;
+      this.world.add(b);
+    }
+    this.cooldown = 0.5;
+    this.ev.onScore?.(this.score);
     this.ev.onDrops?.(this.dropsLeft);
   }
 
@@ -631,6 +765,7 @@ export class Game {
     this.state = 'over';
     this.overT = 0;
     this.aiming = false;
+    this.ev.onEnd?.();
     if (this.demo) {
       window.setTimeout(() => {
         if (this.demo && this.state === 'over') this.start('endless');
@@ -731,7 +866,7 @@ export class Game {
     return classify([b.c[0] + c[0], b.c[1] + c[1], b.c[2] + c[2]]);
   }
 
-  // ---------- creator-mode autoplay ----------
+  // ---------- autoplay (promo video recording) ----------
   private runAi(dt: number) {
     this.aiTimer -= dt;
     if (this.aiTimer > 0 || !this.canDrop()) return;

@@ -50,7 +50,6 @@ Renk Kitabı'nda keşfettiğin her rengin tarifini gör. Çocuklar için renk ö
 • 13 renk, kombolar, dev lekeler ve güçlendiriciler (Su, Gökkuşağı, Seç)
 • Günlük meydan okuma ve seri ödülleri
 • Renk körlüğü modu (her rengin üzerinde sembol)
-• İçerik Üretici Modu: yapay zekâ oynar, sen tatmin edici videolar kaydedersin
 • İnternetsiz oynanabilir
 • Türkçe ve İngilizce
 
@@ -100,7 +99,6 @@ The Color Book shows the recipe of every color you discover. A fun way for kids 
 • 13 colors, combos, jumbo blobs and boosters (Water, Rainbow, Pick)
 • Daily challenge with streak rewards
 • Color-blind mode (a symbol on every color)
-• Creator Mode: the AI plays while you record satisfying videos
 • Play offline
 • English and Turkish
 

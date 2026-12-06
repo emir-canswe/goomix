@@ -131,8 +131,7 @@ export async function runShot(kind: string, p: URLSearchParams, c: ShotCtx) {
   if (kind === 'record') {
     // promo video: a few blobs, a yellow drop aimed at a red one; tools/make-video.mjs then
     // drives the game frame by frame (release, autoplay) while game.frozen keeps the live loop out
-    save.settings.creator = true;
-    save.settings.hideUi = true;
+    game.hideUi = true;
     save.settings.sfx = false;
     save.discovered = ['R', 'Y', 'B'];
     game.world.clear();

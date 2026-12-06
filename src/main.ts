@@ -3,11 +3,11 @@ import '@fontsource/fredoka/500.css';
 import '@fontsource/fredoka/600.css';
 import '@fontsource/fredoka/700.css';
 import './style.css';
-import { Game, ORDER_SLOTS, type GameEvents, type Mode, type Power, type RunResult } from './game';
+import { Game, ORDER_SLOTS, asSnapshot, type GameEvents, type Mode, type Power, type RunResult } from './game';
 import { Renderer } from './render';
 import { UI, type Actions } from './ui';
 import { audio } from './audio';
-import { loadSave, save, persist, flush, disablePersist } from './storage';
+import { loadSave, save, persist, flush, disablePersist, getRun, setRun } from './storage';
 import { detectLang, setLang, t } from './i18n';
 import { initAds, showRewarded, maybeInterstitial, noteGameFinished, showBanner, hideBanner } from './ads';
 import { initNative, haptic, hideSplash, exitApp, shareImage, setStatusStyle, isNative } from './native';
@@ -29,12 +29,14 @@ async function boot() {
   const renderer = new Renderer(canvas);
   const game = new Game();
   let screen: 'home' | 'game' = 'home';
+  let saveTimer = 0;
 
   const events: GameEvents = {
     onLevel: () => ui.updateSub(),
     onDrops: () => ui.updateSub(),
     onHaptic: (k) => haptic(k),
     onOver: (r) => onGameOver(r),
+    onEnd: () => setRun(game.mode, null),
     onOrderProgress: (o) => {
       if (save.tips.includes('grow')) return;
       const slot = ORDER_SLOTS[o.slot];
@@ -70,13 +72,27 @@ async function boot() {
     game.state = 'ready';
   }
 
-  function startGame(mode: Mode) {
+  /** Remember the run in progress, so the next launch continues it. */
+  function storeRun() {
+    if (screen !== 'game' || game.demo) return;
+    const snap = game.snapshot();
+    if (snap) setRun(game.mode, snap);
+  }
+
+  /** Continues the saved run of that mode, unless fresh is set (restart / play again). */
+  function startGame(mode: Mode, fresh = false) {
     game.demo = false;
     audio.quiet = false;
     audio.unlock();
     game.ev = events;
-    game.autoplay = save.settings.creator && save.settings.autoplay;
-    game.start(mode);
+    game.autoplay = false;
+    const snap = fresh ? null : asSnapshot(getRun(mode));
+    if (snap) game.restore(snap);
+    else {
+      setRun(mode, null);
+      game.start(mode);
+    }
+    saveTimer = 0;
     screen = 'game';
     ui.showScreen('game');
     renderer.setHome(false);
@@ -98,6 +114,7 @@ async function boot() {
   }
 
   function goHome() {
+    storeRun();
     screen = 'home';
     ui.showScreen('home');
     renderer.setHome(true);
@@ -128,23 +145,23 @@ async function boot() {
     audio.setSfx(save.settings.sfx);
     setStatusStyle(THEMES[save.theme].statusDark);
     document.body.dataset.theme = save.theme;
-    if (screen === 'game' && !game.demo) game.autoplay = save.settings.creator && save.settings.autoplay;
     ui.showScreen(screen);
   }
 
   const actions: Actions = {
-    play: (mode) => startGame(mode),
+    play: (mode, fresh) => startGame(mode, fresh),
     pause: () => {
       if (screen !== 'game' || game.state !== 'playing') return;
       game.state = 'paused';
       game.aiming = false;
+      storeRun();
       ui.openPause();
     },
     resume: () => {
       ui.closeModal();
       if (game.state === 'paused') game.state = 'playing';
     },
-    restart: () => startGame(game.mode),
+    restart: () => startGame(game.mode, true),
     home: () => goHome(),
     power: (p: Power) => void usePower(p),
     revive: async () => {
@@ -168,7 +185,7 @@ async function boot() {
     rewardAd: () => showRewarded(),
     settingsChanged: () => applySettings(),
     afterGameOver: (next) => {
-      void maybeInterstitial().then(() => (next === 'again' ? startGame(game.mode) : goHome()));
+      void maybeInterstitial().then(() => (next === 'again' ? startGame(game.mode, true) : goHome()));
     },
   };
 
@@ -268,6 +285,7 @@ async function boot() {
     },
     onPause: () => {
       if (screen === 'game' && game.state === 'playing') actions.pause();
+      storeRun();
       audio.suspend();
       flush();
     },
@@ -295,12 +313,25 @@ async function boot() {
     renderer.setHome(shot === 'home', true);
   }
 
+  // web / PWA: the tab can be closed without a native pause event
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') storeRun();
+  });
+  window.addEventListener('pagehide', () => storeRun());
+
   let last = performance.now();
   const frame = (now: number) => {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     game.update(dt);
-    const hide = screen === 'home' || (save.settings.creator && save.settings.hideUi);
+    if (screen === 'game' && game.state === 'playing' && !game.demo && !shot) {
+      saveTimer += dt;
+      if (saveTimer >= 3) {
+        saveTimer = 0;
+        storeRun();
+      }
+    }
+    const hide = screen === 'home' || game.hideUi;
     renderer.draw(game, { showDropper: true, hideUi: hide });
     if (screen === 'game') ui.updateHud();
     requestAnimationFrame(frame);

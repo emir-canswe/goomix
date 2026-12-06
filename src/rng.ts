@@ -10,6 +10,13 @@ export class Rng {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
+  /** internal state, so a saved run continues with the same sequence */
+  get state(): number {
+    return this.s >>> 0;
+  }
+  set state(v: number) {
+    this.s = v >>> 0 || 1;
+  }
   int(n: number): number {
     return Math.floor(this.next() * n);
   }

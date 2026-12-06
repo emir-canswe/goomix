@@ -152,9 +152,9 @@ Tüm görselleri yeniden üret (`npm run dev` açıkken, ikinci bir terminalde):
 npm run assets
 ```
 
-## 9. TikTok/Instagram için "Creator Mode"
+## 9. Tanıtım videoları
 
-Ayarlar → **İçerik Üretici Modu** → "Otomatik oyna (YZ)" ve "Arayüzü gizle" seçeneklerini aç: yapay zekâ oyunu kendi oynar ve arayüz gizlenir. Telefonun ekran kaydıyla tertemiz, dikey oynanış videoları çekebilirsin. Ayrıntılar `marketing/PAZARLAMA_PLANI.md` içinde.
+Hazır dikey tanıtım videoları `marketing/video/` klasöründe. Yeni bir varyasyon için `npm run dev` açıkken `npm run video` komutunu çalıştır. Kendi oynanış videolarını telefonun ekran kaydıyla çekebilirsin. Ayrıntılar `marketing/PAZARLAMA_PLANI.md` içinde.
 
 ## 10. Gelir ve büyüme ipuçları
 

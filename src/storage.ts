@@ -27,9 +27,6 @@ export interface SaveData {
     haptics: boolean;
     lang: Lang | null;
     colorblind: boolean;
-    creator: boolean;
-    autoplay: boolean;
-    hideUi: boolean;
   };
   tutorialDone: boolean;
   welcomeGiven: boolean;
@@ -63,9 +60,6 @@ export function defaultSave(): SaveData {
       haptics: true,
       lang: null,
       colorblind: false,
-      creator: false,
-      autoplay: false,
-      hideUi: false,
     },
     tutorialDone: false,
     welcomeGiven: false,
@@ -105,13 +99,51 @@ export async function loadSave(): Promise<SaveData> {
   } catch {
     save = defaultSave();
   }
+  // settings of the removed creator mode
+  for (const k of ['creator', 'autoplay', 'hideUi']) delete (save.settings as Record<string, unknown>)[k];
+  await loadRuns();
   return save;
+}
+
+// ---------- the run in progress (one slot per mode), so the game continues where the player left it ----------
+const RUN_KEY = 'goomix.run.v1';
+let runs: Record<string, unknown> = {};
+
+async function loadRuns() {
+  let text: string | null = null;
+  try {
+    if (Capacitor.isNativePlatform()) text = (await Preferences.get({ key: RUN_KEY })).value;
+    if (!text) text = localStorage.getItem(RUN_KEY);
+    const r = text ? JSON.parse(text) : null;
+    runs = r && typeof r === 'object' ? r : {};
+  } catch {
+    runs = {};
+  }
+}
+
+export function getRun(mode: string): unknown {
+  return runs[mode] ?? null;
+}
+
+export function setRun(mode: string, snap: unknown) {
+  if (snap) runs[mode] = snap;
+  else if (mode in runs) delete runs[mode];
+  else return;
+  if (!persistEnabled) return;
+  const text = JSON.stringify(runs);
+  try {
+    localStorage.setItem(RUN_KEY, text);
+  } catch {
+    /* storage full / private mode */
+  }
+  if (Capacitor.isNativePlatform()) void Preferences.set({ key: RUN_KEY, value: text });
 }
 
 let persistEnabled = true;
 /** Screenshot / test mode: never write the player's save. */
 export function disablePersist() {
   persistEnabled = false;
+  runs = {};
 }
 
 let pending: number | null = null;

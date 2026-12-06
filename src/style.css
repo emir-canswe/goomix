@@ -503,13 +503,13 @@ body[data-theme='night'] #score {
   color: #5a3500;
   background: linear-gradient(180deg, #ffe46b, #ffbf1f);
 }
-.creator-hidden .hud-bottom,
-.creator-hidden .scorebox,
-.creator-hidden .coins {
+.video-hidden .hud-bottom,
+.video-hidden .scorebox,
+.video-hidden .coins {
   opacity: 0;
   pointer-events: none;
 }
-.creator-hidden #btnPause {
+.video-hidden #btnPause {
   opacity: 0.12;
 }
 
@@ -1684,4 +1684,68 @@ body[data-theme='night'] #home .best-line b {
 #home .logo-wrap,
 #home .play-btn {
   will-change: transform;
+}
+
+/* ---------- continue a saved run ---------- */
+#home .home-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#home .new-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6e52b8;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 14px rgba(90, 40, 170, 0.1);
+  animation: riseIn 0.5s 0.15s ease-out both;
+}
+#home .new-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+}
+#home .new-btn:active {
+  transform: translateY(2px);
+}
+#home .new-btn.hidden {
+  display: none;
+}
+body[data-theme='night'] #home .new-btn {
+  color: #fff;
+  background: rgba(40, 24, 90, 0.84);
+}
+#home .play-txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+#home .play-txt b {
+  font-weight: 700;
+}
+#home .play-txt small {
+  display: none;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  opacity: 0.92;
+}
+#home .play-btn.resume {
+  font-size: 29px;
+}
+#home .play-btn.resume .play-txt small {
+  display: block;
 }

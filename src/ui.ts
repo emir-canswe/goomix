@@ -1,11 +1,11 @@
 import { ICON } from './icons';
 import { t, colorName, setLang, getLang, type Lang, type StrKey } from './i18n';
-import { save, persist, type PackId, type ThemeId } from './storage';
+import { save, persist, getRun, type PackId, type ThemeId } from './storage';
 import { COLORS, ALL_COLORS, PRIMARIES, type ColorId } from './colors';
 import { drawBlob, roundRect, type BlobLook } from './draw';
 import { THEMES, THEME_ORDER, PACKS, PACK_ORDER } from './themes';
 import { POWER_COST, PRIVACY_URL, APP_VERSION } from './config';
-import type { Game, RunResult, Power } from './game';
+import { asSnapshot, type Game, type RunResult, type Power } from './game';
 import { audio } from './audio';
 import { logoSvg } from './logo';
 import { dayNumber, todayKey } from './rng';
@@ -13,7 +13,8 @@ import { privacyOptionsAvailable, showPrivacyOptions } from './ads';
 import { openUrl } from './native';
 
 export interface Actions {
-  play(mode: 'endless' | 'daily'): void;
+  /** fresh: start over instead of continuing the saved run */
+  play(mode: 'endless' | 'daily', fresh?: boolean): void;
   pause(): void;
   resume(): void;
   restart(): void;
@@ -81,8 +82,11 @@ export class UI {
         <div class="logo-wrap">${logoSvg()}<div class="tagline" lang="en">DROP · MIX · MERGE</div></div>
         <div class="home-spacer"></div>
         <div class="home-bottom">
-          <div class="best-line">${ICON.trophy}<span data-t="best"></span><b id="homeBest">0</b></div>
-          <button class="btn big primary play-btn" id="btnPlay"><i class="play-ico">${ICON.play}</i><span data-t="play"></span></button>
+          <div class="home-line">
+            <div class="best-line">${ICON.trophy}<span data-t="best"></span><b id="homeBest">0</b></div>
+            <button class="new-btn hidden" id="btnNew">${ICON.restart}<span data-t="newGame"></span></button>
+          </div>
+          <button class="btn big primary play-btn" id="btnPlay"><i class="play-ico">${ICON.play}</i><span class="play-txt"><b id="playLabel"></b><small id="playSub"></small></span></button>
           <div class="home-row">
             <button class="tile daily" id="btnDaily"><i class="ti">${ICON.calendar}<b class="daily-no" id="dailyNo">#1</b></i><span data-t="dailyShort"></span><i class="badge streak" id="dailyStreak">${ICON.flame}<b>0</b></i><i class="badge done hidden" id="dailyDone">${ICON.check}</i></button>
             <button class="tile" id="btnShop"><i class="ti">${ICON.bag}</i><span data-t="shop"></span></button>
@@ -115,6 +119,7 @@ export class UI {
       });
     };
     on('btnPlay', () => this.act.play('endless'));
+    on('btnNew', () => this.act.play('endless', true));
     on('btnDaily', () => this.act.play('daily'));
     on('btnSettings', () => this.openSettings());
     on('btnShop', () => this.openShop());
@@ -151,6 +156,12 @@ export class UI {
     (this.root.querySelector('#btnDaily') as HTMLElement).title = doneToday ? `${t('dailyDone')} · ${fmt(save.daily.best)}` : t('dailySub');
     const badge = this.root.querySelector('#bookBadge') as HTMLElement;
     badge.textContent = `${save.discovered.length}/${ALL_COLORS.length}`;
+    // a run left unfinished: the big button continues it, "New game" starts over
+    const run = asSnapshot(getRun('endless'));
+    (this.root.querySelector('#playLabel') as HTMLElement).textContent = t(run ? 'continue' : 'play');
+    (this.root.querySelector('#playSub') as HTMLElement).textContent = run ? t('runInfo', { score: fmt(run.score), n: run.level }) : '';
+    (this.root.querySelector('#btnPlay') as HTMLElement).classList.toggle('resume', !!run);
+    (this.root.querySelector('#btnNew') as HTMLElement).classList.toggle('hidden', !run);
   }
 
   refreshPowers() {
@@ -167,7 +178,7 @@ export class UI {
   showScreen(name: 'home' | 'game') {
     this.home.classList.toggle('hidden', name !== 'home');
     this.hud.classList.toggle('hidden', name !== 'game');
-    this.hud.classList.toggle('creator-hidden', save.settings.creator && save.settings.hideUi);
+    this.hud.classList.toggle('video-hidden', this.game.hideUi);
     if (name === 'home') this.refreshHome();
     if (name === 'game') {
       this.lastScore = -1;
@@ -618,10 +629,6 @@ export class UI {
          ${row('colorblind', ICON.eye, t('colorblind'))}
          <div class="set-row"><span class="set-ico">${ICON.globe}</span><span class="set-label">${t('language')}</span>
            <div class="seg"><button data-lang="tr" class="${getLang() === 'tr' ? 'on' : ''}">TR</button><button data-lang="en" class="${getLang() === 'en' ? 'on' : ''}">EN</button></div></div>
-         <div class="set-group">
-           ${row('creator', ICON.camera, `${t('creator')}<small>${t('creatorDesc')}</small>`)}
-           ${s.creator ? row('autoplay', ICON.robot, t('autoplay')) + row('hideUi', ICON.eye, t('hideUi')) : ''}
-         </div>
          <button class="link-row" data-link="privacy">${ICON.shield}<span>${t('privacy')}</span></button>
          ${privacyOptionsAvailable() ? `<button class="link-row" data-link="consent">${ICON.shield}<span>${t('privacyOptions')}</span></button>` : ''}
        </div>
@@ -633,8 +640,7 @@ export class UI {
       (s[k] as boolean) = !s[k];
       persist();
       this.act.settingsChanged();
-      if (k === 'creator') this.openSettings();
-      else b.classList.toggle('on', s[k] as boolean);
+      b.classList.toggle('on', s[k] as boolean);
     });
     this.bind(m, '[data-lang]', (b) => {
       s.lang = b.dataset.lang as Lang;

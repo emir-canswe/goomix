@@ -23,17 +23,15 @@ Piyasadaki birleştirme oyunları hep "aynı şeyi birleştir, büyüt" mantığ
 
 **Dil stratejisi**: Videoların çoğunu **yazısız veya tek kelimelik yazıyla** yap ("Red + Yellow = ?" herkesin anlayacağı kadar basit). Böylece aynı video hem Türkiye'de hem dünyada izlenir. Kesin konuşmalı videoları ise Türkçe çek.
 
-## 3. Video çekme: İçerik Üretici Modu
+## 3. Video çekme
 
-1. Oyunda **Ayarlar → İçerik Üretici Modu**'nu aç.
-2. **Otomatik oyna (YZ)**: Yapay zekâ kendi oynar, sen sadece kaydedersin.
-3. **Arayüzü gizle**: Skor ve butonlar kaybolur, ekranda sadece kavanoz kalır. Temiz ASMR çekimi için ideal.
-4. Telefonun ekran kaydını başlat (dikey, 1080×1920).
-5. Kaydı CapCut / TikTok editörüne at. Başa merak yazısı, araya trend bir ses ekle.
+1. Telefonun ekran kaydını başlat (dikey, 1080×1920) ve oyunu normal oyna.
+2. Kaydı CapCut / TikTok editörüne at. Başa merak yazısı, araya trend bir ses ekle.
+3. Skorun ya da butonların görünmesini istemediğin çekimlerde videoyu CapCut'ta kırp.
 
 **Hazır tanıtım videoları**: `marketing/video/goomix-promo-tr.mp4` ve `goomix-promo-en.mp4` (16 sn, 1080×1920). "Kırmızı + Sarı = ?" merak açılışı, gerçek oynanış (yeni renk, kombo, dev leke anları) ve "Ücretsiz oyna" kapanış kartından oluşuyor. Videolar sessiz; yüklerken TikTok/Instagram'dan **trend bir ses** ekle. Kapak görselleri aynı klasörde. Yeni bir varyasyon için `npm run video` komutunu çalıştır.
 
-> İçerik Üretici Modu'nda "Arayüzü gizle" açıkken nişan çizgisindeki "= Turuncu" ipucu da gizlenir. Böylece "Bu iki renk ne olur?" videolarında cevap önceden görünmez.
+> "Bu iki renk ne olur?" videolarında nişan çizgisindeki "= Turuncu" ipucu cevabı gösterir. Bu çekimler için hazır tanıtım videolarını kullan ya da ipucu görünen kısmı kırp.
 
 > İpucu: Oyunun kendi sesleri (damla, birleşme, kombo) ASMR videoları için çok iyi. Bazı videolarda müziği kapatıp sadece oyun sesini kullan.
 
