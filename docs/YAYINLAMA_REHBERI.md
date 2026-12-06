@@ -57,12 +57,12 @@ Ardından `npx cap sync` çalıştır.
 ## 3. Gizlilik politikasını yayınla (zorunlu)
 
 Sayfa hazır ve dolduruldu: geliştirici adı **Emircan**, iletişim **canemircan38@gmail.com**. Oyun bu adresi açar:
-**https://emir-canswe.github.io/goomix/privacy/**
+**https://emir-canswe.github.io/GOOMIX-page/privacy/**
 
 Adresin çalışması için bir kere GitHub Pages'i aç (1 dakika):
-1. https://github.com/emir-canswe/goomix/settings/pages adresine git.
-2. **Source**: "Deploy from a branch". **Branch**: `main`, klasör: **`/docs`** → **Save**.
-3. 1-2 dakika sonra yukarıdaki adresi aç; politika sayfası görünmeli. `https://emir-canswe.github.io/goomix/` da oyunun küçük web sitesi olur; mağaza kaydındaki "Web sitesi" alanına bunu yaz.
+1. https://github.com/emir-canswe/GOOMIX-page/settings/pages adresine git.
+2. **Source**: "Deploy from a branch". **Branch**: `main`, klasör: **`/ (root)`** → **Save**.
+3. 1-2 dakika sonra yukarıdaki adresi aç; politika sayfası görünmeli. `https://emir-canswe.github.io/GOOMIX-page/` da oyunun küçük web sitesi olur; mağaza kaydındaki "Web sitesi" alanına bunu yaz.
 
 ## 4. AdMob (reklam geliri)
 
@@ -95,7 +95,7 @@ Bu sayede Play Console'da hedef kitleyi **"13 yaş altı dahil, tüm yaşlar"** 
 2. **Yeni kişisel hesaplar için kural**: Üretime (herkese açık yayına) çıkmadan önce **kapalı test** yapman gerekir: en az **12 test kullanıcısı**, kesintisiz **14 gün**. (Google bu sayıları zaman zaman değiştiriyor; Console'da yazanı esas al.) Arkadaşlarından, ailenden ve takipçilerinden test kullanıcısı topla. Bu iş için de TikTok/Instagram'da "beta testçi arıyorum" videosu çekebilirsin.
 3. **Uygulama oluştur** → Ad: `GOOMIX: Renkleri Karıştır` (metinler `store/MAGAZA_METINLERI.md` içinde), Oyun, Ücretsiz.
 4. **Uygulama içeriği** bölümü:
-   - Gizlilik politikası: `https://emir-canswe.github.io/goomix/privacy/`
+   - Gizlilik politikası: `https://emir-canswe.github.io/GOOMIX-page/privacy/`
    - Reklamlar: **Evet, reklam içeriyor**.
    - Uygulama erişimi: Tüm işlevler kısıtlamasız.
    - İçerik derecelendirmesi (IARC anketi): Şiddet yok, kumar yok, kullanıcı etkileşimi yok, konum paylaşımı yok, dijital satın alma yok. Beklenen sonuç: **PEGI 3 / Herkes**.
